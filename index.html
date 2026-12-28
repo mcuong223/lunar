@@ -11,7 +11,7 @@
 @property --h{syntax:'<number>';inherits:true;initial-value:285}
 :root{color-scheme:light dark;--night:#0a0f24;
  --bg:light-dark(#fff,#0a0f24);--ink:light-dark(#12162e,#f6f4ff);--soft:light-dark(#565b78,#aeb3d0);
- --card:light-dark(#fff,#171d3f);--lift:light-dark(#eeeef6,#262d57);--sun:light-dark(#c4152c,#ff9d94);--pearl:light-dark(#8a4b00,#ffe9ae);
+ --card:light-dark(#fff,#171d3f);--lift:light-dark(#eeeef6,#262d57);--sun:light-dark(#c4152c,#ff9d94);--la:light-dark(#00594c,#8fe3d0);--lb:light-dark(#8a3d00,#ffc58f);
  --pi:light-dark(#fff,#0a0f24);--sheet:0px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -86,11 +86,12 @@ nav [aria-pressed=true],nav [aria-expanded=true]{background:#fff;color:#12162e}
 .c{position:relative;padding:11px 13px 0;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:0 8px}
 .c b{font-size:28px;font-weight:700;line-height:32px;letter-spacing:-.03em;white-space:nowrap}
 .c b small{font-size:.66em;line-height:0;font-weight:600;letter-spacing:0;opacity:.8}
-.c i{font-style:normal;font-size:16px;line-height:20px;color:var(--soft);white-space:nowrap}
+.c i{font-style:normal;font-size:16px;line-height:20px;color:var(--la);white-space:nowrap}
+.c.lb i{color:var(--lb)}
 .c.su b{color:var(--sun)}
-.c.k i{color:var(--pearl);font-weight:700}
+.c.k i{font-weight:800}
 .c em{flex-basis:100%;font-style:normal;font-size:13px;line-height:1.25;font-weight:600;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.c.s,.c.s b,.c.s i{color:var(--pi)}
+.c.s,.c.s b,.c.s i,.c.s.lb i{color:var(--pi)}
 .c.s i{opacity:.86}
 .c.now b{background:var(--ink);color:var(--bg);border-radius:12px;min-width:40px;padding:0 7px;margin-left:-6px;text-align:center}
 .c.s.now b{background:var(--pi);color:var(--ink)}
@@ -113,11 +114,17 @@ li .ic{position:static;width:22px;height:22px;vertical-align:-5px;margin-right:8
 .tight .lg{column-gap:3px}
 .tight .lg i{font-size:12px;letter-spacing:-.03em}
 .tight .lg .ic{width:16px;height:16px}
+.mid .mf i{letter-spacing:-.03em}
+.mid .mf .ic{width:21px;height:21px;top:15px;right:5px}
+.tight .mo i{letter-spacing:-.05em;margin-right:-4px}
+.tight .mf i{flex-direction:column;align-items:flex-start;gap:1px;line-height:13px;margin:-1px 0}
+.tight .mf .ic{width:17px;height:17px}
 .small .dot i{display:flex;align-items:center;gap:3px}
 .small .ic{position:static;width:20px;height:20px;margin:-2px 0 -1px}
 .small.dense .ic{width:17px;height:17px;margin:0}
-.small .lg i{font-size:12px;letter-spacing:-.03em;gap:2px}
-.small .lg .ic{width:16px;height:16px;margin:0}
+.small .lg i{font-size:12px;letter-spacing:-.03em;gap:1px}
+.small .lg .ic{width:15px;height:15px;margin:0}
+.small b .ic,.small.dense b .ic{width:16px;height:16px;margin:0 2px 0 0;vertical-align:-1px}
 .small.dense .c{padding-top:4px;gap:0}.small.dense .c b{font-size:18px;line-height:22px}
 
 /* Khoảng đang chọn */
@@ -366,6 +373,8 @@ const shape=(a,b,base,g,r)=>{
  if(ca>0)p.push([l(0),(ra+1)*H+g],[l(ca),(ra+1)*H+g]);
  return round(p,r);
 };
+// Hai tháng âm liền nhau khác màu, kể cả tháng nhuận nên phải đếm tháng chứ không dùng số tháng
+const LM0=num(2026,12,9),lunIdx=(n,d)=>Math.round((n-d+1-LM0)/29.530588853);
 const cell=n=>{
  if(n<LO||n>HI)return'<div></div>';
  const s=sol(n),l=lunar(n),f=feast(n),a=Math.min(A,B),b=Math.max(A,B),c=['c'];
@@ -374,8 +383,12 @@ const cell=n=>{
  if(n===today)c.push('now');
  if(n>=a&&n<=b)c.push('s');
  if(f&&(small||dense))c.push('dot');
- if(f&&l.d===1&&(l.m>9||l.leap))c.push('lg'); // chữ "1/12" dài, cần thu nhỏ để đủ chỗ cho biểu tượng
- return`<div class="${c.join(' ')}"><b>${s.d}${s.d===1?`<small>/${s.m}</small>`:''}</b><i>${l.d===1?'1/'+l.m+(l.leap?'n':''):l.d}${icon(f)}</i>${f?`<em>${f}</em>`:''}</div>`;
+ const mo=wd(n)===0,t=mo||l.d===1?`${l.d}/${l.m}${l.leap?'n':''}`:l.d;
+ if(lunIdx(n,l.d)&1)c.push('lb');
+ const up=f&&mo&&small&&t.length>3; // thứ Hai trùng lễ: điện thoại đặt biểu tượng trước số ngày, máy tính đặt dưới ngày âm
+ if(mo)c.push(f&&!small?'mf':'mo');
+ if(t.length>5||f&&!up&&(small||!mo)&&t!=='1/1'&&t.length>(CW>=(small?50:128)?3:2))c.push('lg'); // chữ dài như "1/12" cần thu nhỏ để đủ chỗ
+ return`<div class="${c.join(' ')}"><b>${up?icon(f):''}${s.d}${s.d===1?`<small>/${s.m}</small>`:''}</b><i>${t}${up?'':icon(f)}</i>${f?`<em>${f}</em>`:''}</div>`;
 };
 const draw=()=>{
  const top=cal.scrollTop,r0=clamp(F(top/H)-3,0,ROWS-1),r1=clamp(Math.ceil((top+cal.clientHeight)/H)+3,0,ROWS-1);
@@ -412,7 +425,7 @@ const layout=()=>{
  const w=sp.clientWidth,h0=H,row=goal??cal.scrollTop/H;
  small=w<640;gut=small?5:14;CW=(w-2*gut)/7;
  H=Math.round(dense?(small?46:44):small?60:clamp(w/10,82,98));
- cal.classList.toggle('small',small);cal.classList.toggle('dense',dense);cal.classList.toggle('tight',!small&&CW<128);cal.style.setProperty('--gut',gut+'px');
+ cal.classList.toggle('small',small);cal.classList.toggle('dense',dense);cal.classList.toggle('tight',!small&&CW<128);cal.classList.toggle('mid',CW>=128&&CW<146);cal.style.setProperty('--gut',gut+'px');
  sp.style.height=ROWS*H+'px';if(H!==h0)cal.scrollTop=row*H;key='';draw();
 };
 const scrollRow=(r,smooth=true)=>{goal=clamp(r,0,ROWS);clearTimeout(goalT);goalT=setTimeout(()=>goal=null,900);const t=clamp(r,0,ROWS)*H,far=Math.abs(t-cal.scrollTop)>cal.clientHeight*3;cal.scrollTo({top:t,behavior:smooth&&!far&&!calm.matches?'smooth':'instant'})};
