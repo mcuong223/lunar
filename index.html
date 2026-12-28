@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lịch liền tuần</title>
+<meta name="claude:search" content="Lịch âm dương Việt Nam cuộn liên tục theo tuần, không ngắt giữa hai tháng. Mỗi tháng là một mảng màu bo tròn ghép khít vào tháng kế tiếp, phía trên là trăng trên vịnh đổi hình theo ngày đang chọn. Kéo qua các ngày để chọn khoảng, xem số ngày, số đêm, phần thuộc từng tháng và ngày lễ, rồi sao chép. Còn gọi là lịch vạn niên, lịch cuộn, continuous Vietnamese lunar calendar.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&text=0123456789&display=swap">
+<style>
+@property --h{syntax:'<number>';inherits:true;initial-value:285}
+:root{color-scheme:light dark;--night:#0a0f24;
+ --bg:light-dark(#fff,#0a0f24);--ink:light-dark(#12162e,#f6f4ff);--soft:light-dark(#565b78,#aeb3d0);
+ --card:light-dark(#fff,#171d3f);--lift:light-dark(#eeeef6,#262d57);--sun:light-dark(#c4152c,#ff9d94);--pearl:light-dark(#8a4b00,#ffe9ae);
+ --pi:light-dark(#fff,#0a0f24);--sheet:0px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 348px;overflow:hidden;position:relative}
+.m{--v:oklch(.78 .15 var(--h));
+ --t0:light-dark(oklch(.885 .085 var(--h)),color-mix(in oklab,var(--v) 36%,#10163a));
+ --t1:light-dark(oklch(.95 .04 var(--h)),color-mix(in oklab,var(--v) 13%,#10163a));
+ --p0:light-dark(oklch(.56 .2 var(--h)),oklch(.88 .12 var(--h)));
+ --p1:light-dark(oklch(.46 .18 var(--h)),oklch(.75 .16 var(--h)));
+ --wm:light-dark(oklch(.8 .12 var(--h)/.34),oklch(.8 .14 var(--h)/.09))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:14px;padding:0 14px;background:none;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;-webkit-tap-highlight-color:transparent}
+button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* Trời, trăng, núi */
+header{grid-column:1/-1;position:relative;z-index:5;color:#fff;transition:--h .7s}
+header :focus-visible{outline-color:#fff}
+.sky{position:absolute;inset:0 0 46px;overflow:hidden;background:
+ radial-gradient(1.5px 1.5px at 8% 22%,#fffc,#fff0),radial-gradient(1px 1px at 22% 60%,#fffa,#fff0),radial-gradient(1.5px 1.5px at 37% 14%,#fffb,#fff0),radial-gradient(1px 1px at 48% 44%,#fffb,#fff0),radial-gradient(1.5px 1.5px at 61% 20%,#fff9,#fff0),radial-gradient(1px 1px at 70% 52%,#fffc,#fff0),
+ radial-gradient(340px 220px at calc(100% - 76px) 74px,color-mix(in oklab,var(--v) 62%,#0000),#0000),
+ linear-gradient(#090e26,color-mix(in oklab,var(--v) 40%,#171d46))}
+.sky svg{position:absolute;bottom:-1px;left:-24px;width:calc(100% + 48px);height:110px}
+.r1{fill:color-mix(in oklab,var(--v) 44%,#1b2250)}.r2{fill:color-mix(in oklab,var(--v) 22%,#10163a)}.r3{fill:var(--bg)}
+.top{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 24px;padding:14px 24px 30px;max-width:1600px}
+h1{margin:0;font-size:clamp(32px,4.4vw,48px);font-weight:800;line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
+h1 span{font-weight:500;opacity:.72}
+.top p{margin:4px 0 0;font-size:15px;color:#ffffffd9}
+nav{display:flex;gap:8px}
+nav button{background:#ffffff26;padding:0 13px;font-size:15px}
+nav button:hover{background:#ffffff40}
+nav .sq{width:44px;padding:0}
+nav [aria-pressed=true],nav [aria-expanded=true]{background:#fff;color:#12162e}
+#moon{margin:0;text-align:center;width:104px}
+#moon svg{display:block;width:92px;height:92px;margin:auto;overflow:visible}
+#moon figcaption{font-size:13px;line-height:1.2;margin-top:3px;white-space:nowrap;color:#ffffffd9}
+#moon b{display:block;font-size:15px;font-weight:700;color:#fff}
+#rail{position:relative;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;padding:0 10px 8px}
+#rail button{padding:0 0 6px;border-radius:14px;font-size:15px;position:relative;color:var(--soft)}
+#rail button::after{content:"";position:absolute;bottom:7px;width:14px;height:4px;border-radius:2px;background:var(--p1)}
+#rail button[aria-current=true]{background:linear-gradient(var(--p0),var(--p1));color:var(--pi);font-weight:800}
+#rail button[aria-current=true]::after{background:currentColor}
+
+/* Nhảy tới ngày */
+#go{position:absolute;z-index:9;top:calc(100% + 6px);right:12px;width:min(400px,calc(100% - 24px));background:var(--card);color:var(--ink);border-radius:24px;padding:16px;display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:12px;box-shadow:0 18px 50px #0006,0 0 0 1px #7f86b833}
+#go>*{grid-column:1/-1}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--lift);border-radius:16px;padding:4px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#go .f{grid-column:auto;font-size:14px;color:var(--soft)}
+#go input[type=number]{display:block;width:100%;height:52px;border:0;border-radius:14px;padding:0 12px;margin-top:4px;background:var(--lift);color:var(--ink);font-size:20px;font-weight:700;appearance:textfield;-moz-appearance:textfield}
+#go input::-webkit-inner-spin-button{appearance:none}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}
+.chk input{appearance:none;-webkit-appearance:none;margin:0;width:26px;height:26px;border-radius:8px;background:var(--lift);display:grid;place-items:center}
+.chk input:checked{background:var(--ink)}
+.chk input:checked::after{content:"";width:7px;height:12px;border:solid var(--bg);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.pri{background:var(--ink);color:var(--bg)}
+#go .pri{min-height:50px}
+#err{margin:0;font-size:15px;color:var(--sun);font-weight:600}#err:empty{display:none}
+
+/* Lưới tuần */
+#cal{overflow-y:scroll;overflow-x:hidden;overscroll-behavior:contain;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;scrollbar-width:thin;scrollbar-color:var(--lift) transparent;outline-offset:-3px}
+#wd{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:30px;padding:0 var(--gut,10px);background:var(--bg);font-size:14px;font-weight:600;line-height:28px;text-align:center;color:var(--soft)}
+#wd :last-child{color:var(--sun)}
+#sp{position:relative;cursor:pointer}
+#sp svg.ly{position:absolute;left:0;width:100%;pointer-events:none;overflow:hidden}
+.s0{stop-color:var(--t0)}.s1{stop-color:var(--t1)}.q0{stop-color:var(--p0)}.q1{stop-color:var(--p1)}
+.wm{fill:var(--wm);font-family:Nunito,"Plus Jakarta Sans",system-ui,sans-serif;font-weight:900;letter-spacing:-.06em;text-anchor:middle;dominant-baseline:central}
+.kn{fill:var(--bg);stroke:var(--p1);stroke-width:3}
+.w{position:absolute;left:var(--gut,10px);right:var(--gut,10px);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));pointer-events:none}
+.c{position:relative;padding:11px 13px 0;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:0 8px}
+.c b{font-size:28px;font-weight:700;line-height:32px;letter-spacing:-.03em;white-space:nowrap}
+.c b small{font-size:.66em;line-height:0;font-weight:600;letter-spacing:0;opacity:.8}
+.c i{font-style:normal;font-size:16px;line-height:20px;color:var(--soft);white-space:nowrap}
+.c.su b{color:var(--sun)}
+.c.k i{color:var(--pearl);font-weight:700}
+.c em{flex-basis:100%;font-style:normal;font-size:13px;line-height:1.25;font-weight:600;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c.s,.c.s b,.c.s i{color:var(--pi)}
+.c.s i{opacity:.86}
+.c.now b{background:var(--ink);color:var(--bg);border-radius:12px;min-width:40px;padding:0 7px;margin-left:-6px;text-align:center}
+.c.s.now b{background:var(--pi);color:var(--ink)}
+.dense .c{padding:5px 10px 0;flex-wrap:nowrap;align-items:center}.dense .c b{font-size:21px}
+.dot em{position:absolute;width:1px;height:1px;margin:0;clip-path:inset(50%)}
+.ic{position:absolute;top:12px;right:11px;width:27px;height:27px}
+.dense .ic{width:22px;height:22px;top:10px;right:9px}
+.tight .c{padding-left:9px;padding-right:1px;column-gap:5px}
+.tight .c em{margin-right:4px}
+.tight .c b{font-size:24px}
+.tight .c i{font-size:14px;display:flex;align-items:center;gap:3px}
+.tight .ic{position:static;width:19px;height:19px}
+.tight.dense .c b{font-size:20px}
+.tight .c.now b{min-width:34px;padding:0 4px;margin:0 -2px 0 -6px}
+li .ic{position:static;width:22px;height:22px;vertical-align:-5px;margin-right:8px}
+.small .c{padding:8px 0 0;flex-flow:column nowrap;justify-content:flex-start;gap:1px}
+.small .c b{font-size:21px;line-height:27px}
+.small .c i{font-size:13px;line-height:17px}
+.small .c.now b{min-width:32px;padding:0 5px;margin:0;border-radius:10px}
+.tight .lg{column-gap:3px}
+.tight .lg i{font-size:12px;letter-spacing:-.03em}
+.tight .lg .ic{width:16px;height:16px}
+.small .dot i{display:flex;align-items:center;gap:3px}
+.small .ic{position:static;width:20px;height:20px;margin:-2px 0 -1px}
+.small.dense .ic{width:17px;height:17px;margin:0}
+.small .lg i{font-size:12px;letter-spacing:-.03em;gap:2px}
+.small .lg .ic{width:16px;height:16px;margin:0}
+.small.dense .c{padding-top:4px;gap:0}.small.dense .c b{font-size:18px;line-height:22px}
+
+/* Khoảng đang chọn */
+aside{background:var(--card);border-radius:28px;margin:4px 16px 16px 8px;padding:24px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:20px;box-shadow:0 10px 40px light-dark(#1b1f4a26,#0005),0 0 0 1px light-dark(#1b1f4a12,#fff0);scrollbar-width:none}
+.main{display:grid;gap:16px}
+#n{font-size:92px;font-weight:800;line-height:.86;letter-spacing:-.06em}
+#n small{font-size:22px;font-weight:600;letter-spacing:0;margin-left:10px}
+#ends b{display:block;font-size:25px;font-weight:800;line-height:1.2;letter-spacing:-.02em}
+#ends span{color:var(--soft)}
+.act{display:flex;gap:8px}
+.act button{background:var(--lift)}.act .pri{background:var(--ink)}
+#more{display:none}
+#raw{width:100%;font-size:16px;padding:10px;background:var(--lift);border:0;border-radius:12px}
+.det{display:grid;gap:20px}
+.det h2{margin:0 0 8px;font-size:16px;font-weight:700}
+.fig{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fig div{font-size:14px;line-height:1.3;color:var(--soft)}
+.fig b{display:block;font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.03em;color:var(--ink)}
+.full2{margin:0;font-size:15px}
+.stk{display:flex;gap:3px;height:44px}
+.stk div{border-radius:10px;background:linear-gradient(var(--p0),var(--p1));color:var(--pi);font-weight:800;font-size:18px;display:grid;place-items:center;overflow:hidden;min-width:4px}
+.key{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:8px;font-size:15px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key span::before{content:"";width:11px;height:11px;border-radius:4px;background:var(--p1)}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:6px 0;font-size:15px;line-height:1.4}
+li b{font-weight:800;font-size:16px}
+.hint{margin:0;font-size:14px;color:var(--soft)}
+.touch{display:none}
+@media(hover:none){.touch{display:inline}.mouse{display:none}}
+
+@media(max-width:899px){
+ :root{--sheet:96px}
+ body{grid-template:auto minmax(0,1fr) var(--sheet)/minmax(0,1fr)}
+ aside{position:absolute;z-index:6;left:0;right:0;bottom:0;min-height:var(--sheet);max-height:72%;margin:0;padding:14px 16px max(14px,env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;box-shadow:0 -10px 36px light-dark(#1b1f4a2e,#0008);gap:16px}
+ .main{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;min-height:66px}
+ #n{font-size:46px;line-height:.95;text-align:center;min-width:48px}
+ #n small{display:block;font-size:14px;line-height:1.3;margin:0}
+ #ends b{font-size:19px;white-space:nowrap}#ends span{font-size:14px;display:block;line-height:1.35}
+ .act button{width:44px;padding:0}.act span{display:none}
+ #more{display:inline-flex}
+ #more svg{transition:transform .25s}.open #more svg{transform:rotate(180deg)}
+ aside:not(.open) .det{display:none}
+ .open .det{animation:up .28s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@media(max-width:640px){
+ .top{grid-template-columns:minmax(0,1fr) auto;padding:12px 16px 26px;gap:10px 8px}
+ .name{align-self:end}h1{font-size:min(34px,9.3vw)}
+ .top p{font-size:14px;line-height:1.35}
+ nav{grid-row:2;gap:6px}nav button{padding:0 11px;font-size:14px}nav .pn{display:none}
+ #moon{grid-area:1/2/3/3;width:96px}#moon svg{width:80px;height:80px}#moon figcaption{margin-inline:-10px}
+ #rail{padding:0 6px 6px;gap:0}
+ #go{left:12px;right:12px;width:auto}
+}
+@media(max-width:400px){.main{gap:10px}.act{gap:6px}#ends b{font-size:17px;white-space:normal}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<!-- Biểu tượng ngày lễ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-phaohoa" viewBox="0 0 24 24"><title>Pháo hoa</title><g fill="none" stroke-linecap="round" stroke-width="2.5"><path stroke="#ffc21a" d="M12 2v5M12 17v5M2 12h5M17 12h5"/><path stroke="#ff4d6d" d="M4.9 4.9l3.4 3.4M15.7 15.7l3.4 3.4M19.1 4.9l-3.4 3.4M8.3 15.7l-3.4 3.4"/></g><circle cx="12" cy="12" r="2" fill="#ff922b"/></symbol>
+<symbol id="i-banhchung" viewBox="0 0 24 24"><title>Bánh chưng</title><rect x="2.5" y="2.5" width="19" height="19" rx="3.5" fill="#2fa84a"/><path d="M2.5 6a3.5 3.5 0 0 1 3.5-3.5h12L2.5 18z" fill="#4cc764"/><path d="M8.7 2.5v19M15.3 2.5v19M2.5 8.7h19M2.5 15.3h19" stroke="#f4f7c5" stroke-width="1.7"/></symbol>
+<symbol id="i-hoamai" viewBox="0 0 24 24"><title>Hoa mai</title><g fill="#ffc21a"><circle cx="12.0" cy="6.5" r="4.6"/><circle cx="17.2" cy="10.3" r="4.6"/><circle cx="15.2" cy="16.4" r="4.6"/><circle cx="8.8" cy="16.4" r="4.6"/><circle cx="6.8" cy="10.3" r="4.6"/></g><circle cx="12" cy="12" r="3" fill="#e8590c"/></symbol>
+<symbol id="i-lixi" viewBox="0 0 24 24"><title>Bao lì xì</title><rect x="4.5" y="2" width="15" height="20" rx="3" fill="#f03e3e"/><path d="M4.5 7.5C8 12.5 16 12.5 19.5 7.5V5a3 3 0 0 0-3-3h-9a3 3 0 0 0-3 3z" fill="#c21f2b"/><circle cx="12" cy="11.3" r="3.1" fill="#ffd43b"/></symbol>
+<symbol id="i-duahau" viewBox="0 0 24 24"><title>Dưa hấu</title><path d="M1.5 7h21a10.5 10.5 0 0 1-21 0z" fill="#2fa84a"/><path d="M3.6 7h16.8a8.4 8.4 0 0 1-16.8 0z" fill="#e9fac8"/><path d="M4.8 7h14.4a7.2 7.2 0 0 1-14.4 0z" fill="#fa4b5c"/><g fill="#3b1015"><circle cx="8.8" cy="9.3" r="1"/><circle cx="15.2" cy="9.3" r="1"/><circle cx="12" cy="11.5" r="1"/></g></symbol>
+<symbol id="i-denlong" viewBox="0 0 24 24"><title>Đèn lồng</title><path d="M12 .8v3M12 19v4.2" stroke="#ffc21a" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="12" cy="11.5" rx="9.5" ry="7.3" fill="#f03e3e"/><ellipse cx="12" cy="11.5" rx="4.3" ry="7.3" fill="#ff7b72"/><rect x="8" y="2.8" width="8" height="2.6" rx="1.2" fill="#ffc21a"/><rect x="8" y="17.6" width="8" height="2.6" rx="1.2" fill="#ffc21a"/></symbol>
+<symbol id="i-banhtroi" viewBox="0 0 24 24"><title>Bánh trôi</title><g fill="#fff" stroke="#c9ced8" stroke-width=".9"><circle cx="12" cy="7.8" r="4"/><circle cx="7.3" cy="11" r="4"/><circle cx="16.7" cy="11" r="4"/></g><path d="M1.5 12h21c0 5.3-4.2 9.3-10.5 9.3S1.5 17.3 1.5 12z" fill="#3b8eea"/><path d="M4.5 15.5h15" stroke="#cfe6ff" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="i-den" viewBox="0 0 24 24"><title>Đền Hùng</title><path d="M5 12h3v7.5H5zM10.5 12h3v7.5h-3zM16 12h3v7.5h-3z" fill="#ffc21a"/><path d="M1 10.5C6 10 9.5 6.5 12 2.5c2.5 4 6 7.5 11 8L20.8 13.5H3.2z" fill="#f0502d"/><rect x="2.5" y="19" width="19" height="3" rx="1.2" fill="#f0502d"/></symbol>
+<symbol id="i-sen" viewBox="0 0 24 24"><title>Hoa sen</title><path d="M1 12.5c4.5-.8 8.7 1.5 11 6.5-5.3 1.5-9.7-1-11-6.5zM23 12.5c-4.5-.8-8.7 1.5-11 6.5 5.3 1.5 9.7-1 11-6.5z" fill="#e64980"/><path d="M4.5 6.5c4.8 1.5 7.3 6 7.5 12.5-5.7-1.7-8.5-6.2-7.5-12.5zM19.5 6.5c-4.8 1.5-7.3 6-7.5 12.5 5.7-1.7 8.5-6.2 7.5-12.5z" fill="#ff8fb8"/><path d="M12 3c4 4.5 4.3 10.5 0 16-4.3-5.5-4-11.5 0-16z" fill="#ffd0e0"/><path d="M6.5 21.3h11" stroke="#2fa84a" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-man" viewBox="0 0 24 24"><title>Quả mận</title><path d="M12 7.5C11.8 5 12.3 3 13.8 1.5" fill="none" stroke="#8a5a2b" stroke-width="2" stroke-linecap="round"/><path d="M13 5.5c1.5-3.5 5-4.5 9-3.6-1 3.9-4.7 5.5-9 3.600z" fill="#5fc14a"/><path d="M12 7.3c5.3-2.6 10 1 10 6.5S17.5 23 12 23 2 19.3 2 13.800s4.7-9.1 10-6.500z" fill="#b5307a"/><path d="M12 7.3c-3 4-3 10.500.3 15.7" fill="none" stroke="#7a1650" stroke-width="1.7" stroke-linecap="round"/><path d="M16.5 10.2c1.700.7 2.6 2 2.7 3.7" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-hoahong" viewBox="0 0 24 24"><title>Hoa hồng</title><path d="M12 13v10" stroke="#2fa84a" stroke-width="2.3" stroke-linecap="round"/><path d="M12 20.5c.8-3.7 3.8-5 7.7-4.6-.5 3.7-3.6 5.5-7.7 4.6z" fill="#4cc764"/><circle cx="12" cy="8" r="7" fill="#f03e3e"/><path d="M12 4.3a3.8 3.8 0 1 1-3.7 4.7M12.2 7a1.5 1.5 0 1 0 1 2.3" fill="none" stroke="#ffc9c9" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="i-densao" viewBox="0 0 24 24"><title>Đèn ông sao</title><circle cx="12" cy="12" r="10.3" fill="none" stroke="#f03e3e" stroke-width="1.9"/><path d="M12.0 2.4L14.5 8.9L21.5 9.3L16.1 13.7L17.9 20.5L12.0 16.7L6.1 20.5L7.9 13.7L2.5 9.3L9.5 8.9Z" fill="#ffc21a"/><circle cx="12" cy="12.4" r="2.7" fill="#f03e3e"/></symbol>
+<symbol id="i-cachep" viewBox="0 0 24 24"><title>Cá chép</title><path d="M1.5 12C4.5 5.5 12 4.5 16.5 10.3l6-5c-1 4.4-1 9 0 13.4l-6-5C12 19.5 4.5 18.5 1.5 12z" fill="#ff7a2f"/><path d="M9.8 7.8c2 2.5 2 5.9 0 8.4M13.2 8.6c1.5 2 1.5 4.8 0 6.8" fill="none" stroke="#ffe066" stroke-width="1.6" stroke-linecap="round"/><circle cx="6" cy="11" r="1.6" fill="#fff"/><circle cx="6" cy="11" r=".8" fill="#24140c"/></symbol>
+<symbol id="i-tulip" viewBox="0 0 24 24"><title>Hoa tulip</title><path d="M12 13v10" stroke="#2fa84a" stroke-width="2.3" stroke-linecap="round"/><path d="M12 22.5c-4.8 0-7-2.7-7.2-6.7 4.5.2 7.2 2.6 7.2 6.7zM12 22.5c4.8 0 7-2.7 7.2-6.7-4.5.2-7.2 2.6-7.2 6.7z" fill="#4cc764"/><path d="M5 2.5l3.7 2.7L12 1l3.3 4.2L19 2.5v5.8a7 7 0 0 1-14 0z" fill="#f0447c"/><path d="M12 1l3.3 4.2c.3 4-.8 7.5-3.3 10.1-2.5-2.6-3.6-6.1-3.3-10.1z" fill="#ff8fb8"/></symbol>
+<symbol id="i-bocau" viewBox="0 0 24 24"><title>Bồ câu hoà bình</title><path d="M2 12.8c3.3.6 5.8-.4 7.3-2.5C8 6.7 9 3.6 12 1.5c.3 3.5 1.9 5.5 4.5 6.7.9-1.5 2.4-2 4.1-1.5L23 8.3l-2.4 1c.2 5.7-3.7 9.5-9.2 9.5-2.2 0-3.9.9-5.7 3-.3-2.2.2-3.9 1.4-5.1-2.3-.4-4-1.7-5.1-3.9z" fill="#fff" stroke="#3b8eea" stroke-width="1.4" stroke-linejoin="round"/><circle cx="19.5" cy="8.6" r=".9" fill="#1b3a66"/></symbol>
+<symbol id="i-mubaoho" viewBox="0 0 24 24"><title>Mũ bảo hộ</title><path d="M3 16a9 9 0 0 1 18 0z" fill="#ffc21a"/><rect x="9.5" y="4.5" width="5" height="9" rx="2" fill="#f59f00"/><rect x="1" y="15" width="22" height="4" rx="2" fill="#f08c00"/></symbol>
+<symbol id="i-bongbay" viewBox="0 0 24 24"><title>Bóng bay</title><path d="M8.3 14.5c0 3.5 2.3 5 3.2 8.5M16.3 16c0 3-3 4.3-4.8 7" fill="none" stroke="#98a1b8" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="16.5" cy="9.5" rx="5.5" ry="6.5" fill="#3b8eea"/><ellipse cx="8" cy="8" rx="6" ry="7" fill="#ff4d6d"/><ellipse cx="6" cy="5.3" rx="1.5" ry="2" fill="#fff" fill-opacity=".6"/></symbol>
+<symbol id="i-co" viewBox="0 0 24 24"><title>Cờ Tổ quốc</title><rect x="1.5" y="1.5" width="2.4" height="21.5" rx="1.2" fill="#a4acc0"/><path d="M3.9 3h18.6v13H3.9z" fill="#f03e3e"/><path d="M13.2 4.9L14.4 8.3L18.0 8.4L15.1 10.5L16.1 13.9L13.2 11.9L10.3 13.9L11.3 10.5L8.4 8.4L12.0 8.3Z" fill="#ffd43b"/></symbol>
+<symbol id="i-nonla" viewBox="0 0 24 24"><title>Nón lá</title><path d="M5.5 17c.7 4 3.5 5.5 6.5 5.5s5.8-1.5 6.5-5.5" fill="none" stroke="#f0447c" stroke-width="2" stroke-linecap="round"/><path d="M12 2.5L23.3 16.5c-6.5 3.6-16.1 3.6-22.6 0z" fill="#f6d28b"/><path d="M12 2.5L23.3 16.5c-2.3 1.3-5 2.1-7.8 2.4z" fill="#e2ad55"/><path d="M7.7 7.8c2.7 1.1 5.9 1.1 8.6 0M4.3 12c4.7 2 10.7 2 15.4 0" fill="none" stroke="#b97f2c" stroke-width="1.2"/></symbol>
+<symbol id="i-sach" viewBox="0 0 24 24"><title>Sách</title><path d="M12 5.5C9 3.3 5.3 2.9 1.3 3.6v15.3c4-.7 7.7-.3 10.7 1.9 3-2.2 6.7-2.6 10.7-1.9V3.6C18.7 2.9 15 3.3 12 5.5z" fill="#3b8eea"/><path d="M12 5.5c3-2.2 6.7-2.6 10.7-1.9v15.3c-4-.7-7.7-.3-10.7 1.9z" fill="#74b6ff"/><path d="M4.3 8c1.8 0 3.3.3 4.7.9M4.3 12c1.8 0 3.3.3 4.7.9M19.7 8c-1.8 0-3.3.3-4.7.9M19.7 12c-1.8 0-3.3.3-4.7.9" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="i-trongdong" viewBox="0 0 24 24"><title>Trống đồng</title><circle cx="12" cy="12" r="11" fill="#c07a2c"/><circle cx="12" cy="12" r="8.6" fill="none" stroke="#ffe0a3" stroke-width="1.4" stroke-dasharray="1.8 1.2"/><path d="M12.0 5.4L13.0 9.6L16.7 7.3L14.4 11.0L18.6 12.0L14.4 13.0L16.7 16.7L13.0 14.4L12.0 18.6L11.0 14.4L7.3 16.7L9.6 13.0L5.4 12.0L9.6 11.0L7.3 7.3L11.0 9.6Z" fill="#ffe0a3"/></symbol>
+<symbol id="i-caythong" viewBox="0 0 24 24"><title>Cây thông</title><rect x="10" y="18" width="4" height="5" rx="1" fill="#a8693a"/><path d="M12 2.5l5.7 6.5h-2.5l4.6 5.2h-2.6L22 19.5H2l4.8-5.3H4.2L8.8 9H6.3z" fill="#2fa84a"/><path d="M12 2.5v17H2l4.8-5.3H4.2L8.8 9H6.3z" fill="#4cc764"/><g fill="#ffd43b"><circle cx="12" cy="2.8" r="2.2"/><circle cx="8.5" cy="16.5" r="1.3"/></g><g fill="#ff4d4d"><circle cx="13" cy="11" r="1.4"/><circle cx="15.5" cy="16.3" r="1.4"/></g></symbol>
+</defs></svg>
+<header class="m" id="head">
+ <div class="sky" aria-hidden="true">
+  <svg><defs>
+   <pattern id="k1" width="620" height="110" patternUnits="userSpaceOnUse"><path class="r1" d="M0 78C20 74 30 40 48 34S78 60 96 64C112 66 118 22 142 16S176 52 190 62S232 74 250 70C268 64 272 44 290 40S322 66 344 72S396 76 410 62C424 44 432 10 458 8S490 44 502 58S548 78 566 72S604 80 620 78V110H0Z"/></pattern>
+   <pattern id="k2" width="460" height="110" patternUnits="userSpaceOnUse"><path class="r2" d="M0 88C24 86 30 62 50 54S86 78 104 84S150 92 170 86C188 78 194 42 218 38S250 72 268 82S320 92 340 84S372 62 390 64S428 90 460 88V110H0Z"/></pattern>
+   <pattern id="k3" width="380" height="110" patternUnits="userSpaceOnUse"><path class="r3" d="M0 100C40 92 70 96 100 100S170 108 210 100S300 90 330 96S370 101 380 100V110H0Z"/></pattern></defs>
+   <rect id="l1" x="-24" width="110%" height="110" fill="url(#k1)"/><rect id="l2" x="-24" width="110%" height="110" fill="url(#k2)"/><rect width="100%" height="110" fill="url(#k3)"/></svg>
+ </div>
+ <div class="top">
+  <div class="name"><h1 id="ttl">Lịch liền tuần</h1><p id="sub"></p></div>
+  <nav aria-label="Di chuyển">
+   <button class="sq pn" id="prev" aria-label="Tháng trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+   <button class="sq pn" id="next" aria-label="Tháng sau"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+   <button id="today">Hôm nay</button>
+   <button id="find" aria-expanded="false" aria-controls="go">Tới ngày</button>
+   <button class="sq" id="dense" aria-pressed="false" aria-label="Thu gọn để thấy nhiều tuần hơn" title="Thu gọn"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 9.7h16M4 14.3h16M4 19h16"/></svg></button>
+  </nav>
+  <figure id="moon"><svg viewBox="-50 -50 100 100" aria-hidden="true"><defs>
+   <radialGradient id="mg" cx=".42" cy=".36" r=".72"><stop stop-color="#fffef6"/><stop offset=".6" stop-color="#f6ecd2"/><stop offset="1" stop-color="#cbbd9c"/></radialGradient>
+   <clipPath id="mc"><path id="mp"/></clipPath></defs>
+   <circle r="46" fill="#0a0f24" fill-opacity=".38" stroke="#fff" stroke-opacity=".2"/>
+   <g transform="rotate(-18)"><g clip-path="url(#mc)"><circle r="46" fill="url(#mg)"/><g fill="#a8987a" fill-opacity=".34"><circle cx="-14" cy="-16" r="12"/><circle cx="12" cy="-22" r="7"/><circle cx="19" cy="2" r="10"/><circle cx="-20" cy="13" r="7"/><circle cx="3" cy="24" r="9"/><circle cx="-2" cy="3" r="4"/><circle cx="30" cy="22" r="4"/><circle cx="-34" cy="-3" r="4"/></g></g></g></svg>
+   <figcaption id="mcap"></figcaption></figure>
+ </div>
+ <div id="rail" role="group" aria-label="Chọn tháng trong năm"></div>
+ <form id="go" hidden novalidate>
+  <div class="seg"><button type="button" id="sol" aria-pressed="true">Dương lịch</button><button type="button" id="lun" aria-pressed="false">Âm lịch</button></div>
+  <label class="f" for="jd">Ngày<input type="number" id="jd" inputmode="numeric" min="1" max="31"></label>
+  <label class="f" for="jm">Tháng<input type="number" id="jm" inputmode="numeric" min="1" max="12"></label>
+  <label class="f" for="jy">Năm<input type="number" id="jy" inputmode="numeric" min="1976" max="2070"></label>
+  <label class="chk" for="jl" id="jlw" hidden><input type="checkbox" id="jl">Tháng nhuận</label>
+  <p id="err" role="alert"></p>
+  <button type="submit" id="ok" class="pri">Đi tới ngày này</button>
+ </form>
+</header>
+
+<main id="cal" tabindex="0" aria-label="Lịch theo tuần. Phím mũi tên để chuyển ngày, giữ Shift để chọn khoảng.">
+ <div id="wd"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+ <div id="sp"></div>
+</main>
+
+<aside id="pan" aria-label="Khoảng ngày đang chọn">
+ <div class="main">
+  <div id="n" aria-live="polite"></div>
+  <div id="ends"></div>
+  <div class="act">
+   <button id="copy" class="pri" aria-label="Sao chép"><svg viewBox="0 0 24 24"><path id="ci" d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg><span id="ct">Sao chép</span></button>
+   <button id="clear" aria-label="Bỏ chọn"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Bỏ chọn</span></button>
+   <button id="more" aria-label="Chi tiết" aria-expanded="false" aria-controls="det"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+  </div>
+ </div>
+ <input id="raw" readonly hidden aria-label="Nội dung để sao chép">
+ <div class="det" id="det">
+  <p class="full2" id="full"></p>
+  <section class="fig" id="fig"></section>
+  <section id="split"></section>
+  <section id="marks"></section>
+  <p class="hint"><span class="mouse">Kéo qua các ngày để chọn. Kéo ở hai đầu để chỉnh, hoặc Shift + bấm để nối dài.</span><span class="touch">Chạm ngày đầu rồi chạm ngày cuối, hoặc nhấn giữ rồi kéo.</span></p>
+ </div>
+</aside>
+
+<script>
+{
+/* ---------- Âm lịch Việt Nam (UTC+7), theo thuật toán Hồ Ngọc Đức ---------- */
+/* LUNAR-BEGIN */
+const TZ=7/24, JD0=2440588, R=Math.PI/180, F=Math.floor;
+const memo=f=>{const c=new Map;return k=>{let v=c.get(k);if(v===undefined)c.set(k,v=f(k));return v}};
+// Ngày số n = số ngày tính từ 1/1/1970
+const num=(y,m,d)=>Math.round(Date.UTC(y,m-1,d)/864e5);
+const sol=memo(n=>{const t=new Date(n*864e5);return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate()}});
+const moonRaw=k=>{
+ const T=k/1236.85,T2=T*T,T3=T2*T,s=x=>Math.sin(x*R);
+ const J=2415020.75933+29.53058868*k+.0001178*T2-.000000155*T3+.00033*s(166.56+132.87*T-.009173*T2);
+ const M=359.2242+29.10535608*k-.0000333*T2-.00000347*T3;
+ const P=306.0253+385.81691806*k+.0107306*T2+.00001236*T3;
+ const A=21.2964+390.67050646*k-.0016528*T2-.00000239*T3;
+ const C=(.1734-.000393*T)*s(M)+.0021*s(2*M)-.4068*s(P)+.0161*s(2*P)-.0004*s(3*P)+.0104*s(2*A)-.0051*s(M+P)-.0074*s(M-P)
+  +.0004*s(2*A+M)-.0004*s(2*A-M)-.0006*s(2*A+P)+.001*s(2*A-P)+.0005*s(2*P+M);
+ return J+C-(-.000278+.000265*T+.000262*T2);
+};
+const moon=memo(k=>F(moonRaw(k)+.5+TZ));
+const sun=memo(j=>{
+ const T=(j-.5-TZ-2451545)/36525,T2=T*T,M=(357.5291+35999.0503*T-.0001559*T2-.00000048*T*T2)*R;
+ let L=280.46645+36000.76983*T+.0003032*T2+(1.9146-.004817*T-.000014*T2)*Math.sin(M)+(.019993-.000101*T)*Math.sin(2*M)+.00029*Math.sin(3*M);
+ L-=360*F(L/360);return F(L/30);
+});
+const m11=memo(y=>{const k=F((num(y,12,31)+JD0-2415021)/29.530588853),a=moon(k);return sun(a)>=9?moon(k-1):a});
+const leapAt=memo(a=>{const k=F((a-2415021.076998695)/29.530588853+.5);let i=1,p,s=sun(moon(k+1));do{p=s;i++;s=sun(moon(k+i))}while(s!==p&&i<14);return i-1});
+const lunar=memo(n=>{
+ const j=n+JD0,Y=sol(n).y;
+ let k=F((j-2415021.076998695)/29.530588853)+1;
+ while(moon(k)>j)k--; // ước lượng k có thể lệch 1 tháng khi trăng mới sát nửa đêm
+ const ms=moon(k);
+ let a=m11(Y),b=a,y;
+ if(a>=ms){y=Y;a=m11(Y-1)}else{y=Y+1;b=m11(Y+1)}
+ const df=F((ms-a)/29);let m=df+11,leap=false;
+ if(b-a>365){const q=leapAt(a);if(df>=q){m=df+10;leap=df===q}}
+ if(m>12)m-=12;
+ if(m>=11&&df<4)y--;
+ return{d:j-ms+1,m,y,leap};
+});
+/* LUNAR-END */
+const phase=memo(n=>{ // pha trăng lúc 20 giờ theo Meeus: 0 là trăng non, 0.5 là trăng tròn
+ const T=(n+JD0-.5+20/24-TZ-2451545)/36525,s=x=>Math.sin(x*R);
+ const D=297.8501921+445267.1114034*T,M=357.5291092+35999.0502909*T,P=134.9633964+477198.8675055*T;
+ const x=(D+6.289*s(P)-2.1*s(M)+1.274*s(2*D-P)+.658*s(2*D)+.214*s(2*P)+.11*s(D))/360;
+ return x-F(x);
+});
+const lit=(p,r)=>{const w=p>.5,c=Math.cos(2*Math.PI*p)*r;return`M0 ${-r}A${r} ${r} 0 0 ${w?0:1} 0 ${r}A${Math.abs(c).toFixed(2)} ${r} 0 0 ${(c>0)!==w?0:1} 0 ${-r}Z`};
+const moonName=n=>{
+ const p=phase(n),d=lunar(n).d;
+ return d===1?'trăng non':d===15?'trăng rằm':p<.03?'trăng non':p<.22?'trăng lưỡi liềm':p<.28?'thượng huyền':p<.47?'trăng tròn dần':p<.53?'trăng tròn':p<.72?'trăng khuyết':p<.78?'hạ huyền':p<.97?'trăng lưỡi liềm':'trăng tàn';
+};
+
+const CAN=['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'],CHI=['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+const yearName=y=>CAN[(y+6)%10]+' '+CHI[(y+8)%12];
+const dayName=n=>CAN[(n+JD0+9)%10]+' '+CHI[(n+JD0+1)%12];
+const mName=(m,l)=>(m===1?'Giêng':m===12?'Chạp':m)+(l?' nhuận':'');
+const wd=n=>(n+3)%7, WD=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ Nhật'],W2=['T2','T3','T4','T5','T6','T7','CN'];
+// 12 sắc khác nhau, hai tháng kề nhau luôn cách 60 đến 90 độ
+const HUE=m=>[285,345,45,105,165,225,315,255,195,135,75,15][m-1];
+const SOLAR={'1/1':'Tết Dương lịch','8/3':'Quốc tế Phụ nữ','30/4':'Giải phóng miền Nam','1/5':'Quốc tế Lao động','1/6':'Quốc tế Thiếu nhi','2/9':'Quốc khánh','20/10':'Phụ nữ Việt Nam','20/11':'Nhà giáo Việt Nam','25/12':'Giáng sinh'};
+const LUNAR={'1/1':'Mùng 1 Tết','2/1':'Mùng 2 Tết','3/1':'Mùng 3 Tết','15/1':'Rằm tháng Giêng','3/3':'Tết Hàn thực','10/3':'Giỗ Tổ Hùng Vương','15/4':'Phật Đản','5/5':'Tết Đoan Ngọ','15/7':'Vu Lan','15/8':'Trung Thu','23/12':'Ông Công Ông Táo'};
+const feast=memo(n=>{
+ const s=sol(n),l=lunar(n),t=lunar(n+1),o=[];
+ if(t.d===1&&t.m===1&&!t.leap)o.push('Giao thừa');
+ if(!l.leap&&LUNAR[l.d+'/'+l.m])o.push(LUNAR[l.d+'/'+l.m]);
+ if(SOLAR[s.d+'/'+s.m])o.push(SOLAR[s.d+'/'+s.m]);
+ if(s.d===24&&s.m===11&&s.y>=2026)o.push('Văn hóa Việt Nam');
+ return o.join(', ');
+});
+
+const ICON={'Giao thừa':'banhchung','Mùng 1 Tết':'hoamai','Mùng 2 Tết':'lixi','Mùng 3 Tết':'duahau','Rằm tháng Giêng':'denlong','Tết Hàn thực':'banhtroi','Giỗ Tổ Hùng Vương':'den','Phật Đản':'sen','Tết Đoan Ngọ':'man','Vu Lan':'hoahong','Trung Thu':'densao','Ông Công Ông Táo':'cachep',
+ 'Tết Dương lịch':'phaohoa','Quốc tế Phụ nữ':'tulip','Giải phóng miền Nam':'bocau','Quốc tế Lao động':'mubaoho','Quốc tế Thiếu nhi':'bongbay','Quốc khánh':'co','Phụ nữ Việt Nam':'nonla','Nhà giáo Việt Nam':'sach','Văn hóa Việt Nam':'trongdong','Giáng sinh':'caythong'};
+const icon=f=>f?`<svg class="ic" aria-hidden="true"><use href="#i-${ICON[f.split(', ')[0]]}"/></svg>`:'';
+
+/* ---------- Khung lịch ---------- */
+const $=i=>document.getElementById(i),cal=$('cal'),sp=$('sp'),HEAD=30;
+const LO=num(1976,1,1),HI=num(2070,12,31),R0=LO-wd(LO),ROWS=F((HI-R0)/7)+1;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const nowDay=()=>{const t=new Date;return num(t.getFullYear(),t.getMonth()+1,t.getDate())};
+let today=nowDay(),A=today,B=today,H=88,CW=50,dense=false,small=false,key='',lunMode=false,cur=0,gut=10;
+const mi=s=>s.y*12+s.m-1, first=i=>num(F(i/12),i%12+1,1), rowOf=n=>F((n-R0)/7);
+const segRow=i=>Math.ceil((first(i)-R0-3)/7); // tháng của tuần = tháng chứa thứ Năm
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),narrow=matchMedia('(max-width:899px)');
+
+// Đa giác vuông góc với các góc bo tròn
+const round=(p,r)=>p.map((v,i)=>{
+ const a=p[(i+p.length-1)%p.length],b=p[(i+1)%p.length],to=u=>{const l=Math.hypot(u[0]-v[0],u[1]-v[1]),k=Math.min(r,l/2)/l;return(v[0]+(u[0]-v[0])*k).toFixed(1)+' '+(v[1]+(u[1]-v[1])*k).toFixed(1)};
+ return(i?'L':'M')+to(a)+'Q'+v[0].toFixed(1)+' '+v[1].toFixed(1)+' '+to(b);
+}).join('')+'Z';
+// Hình phủ các ngày a..b, toạ độ tính từ hàng base
+const shape=(a,b,base,g,r)=>{
+ const ra=rowOf(a)-base,rb=rowOf(b)-base,ca=wd(a),cb=wd(b),l=c=>gut+c*CW+g,e=c=>gut+(c+1)*CW-g;
+ const rect=(y,c,d)=>round([[l(c),y*H+g],[e(d),y*H+g],[e(d),(y+1)*H-g],[l(c),(y+1)*H-g]],r);
+ if(ra===rb)return rect(ra,ca,cb);
+ if(rb===ra+1&&cb<ca)return rect(ra,ca,6)+rect(rb,0,cb);
+ const p=[[l(ca),ra*H+g],[e(6),ra*H+g]];
+ if(cb<6)p.push([e(6),rb*H-g],[e(cb),rb*H-g]);
+ p.push([e(cb),(rb+1)*H-g],[l(0),(rb+1)*H-g]);
+ if(ca>0)p.push([l(0),(ra+1)*H+g],[l(ca),(ra+1)*H+g]);
+ return round(p,r);
+};
+const cell=n=>{
+ if(n<LO||n>HI)return'<div></div>';
+ const s=sol(n),l=lunar(n),f=feast(n),a=Math.min(A,B),b=Math.max(A,B),c=['c'];
+ if(wd(n)===6)c.push('su');
+ if(l.d===1||l.d===15)c.push('k');
+ if(n===today)c.push('now');
+ if(n>=a&&n<=b)c.push('s');
+ if(f&&(small||dense))c.push('dot');
+ if(f&&l.d===1&&(l.m>9||l.leap))c.push('lg'); // chữ "1/12" dài, cần thu nhỏ để đủ chỗ cho biểu tượng
+ return`<div class="${c.join(' ')}"><b>${s.d}${s.d===1?`<small>/${s.m}</small>`:''}</b><i>${l.d===1?'1/'+l.m+(l.leap?'n':''):l.d}${icon(f)}</i>${f?`<em>${f}</em>`:''}</div>`;
+};
+const draw=()=>{
+ const top=cal.scrollTop,r0=clamp(F(top/H)-3,0,ROWS-1),r1=clamp(Math.ceil((top+cal.clientHeight)/H)+3,0,ROWS-1);
+ const k=[r0,r1,A,B,H,CW,small,today].join();
+ if(k!==key){
+  key=k;let d='',back='',on='',rows='',kn='';
+  const a=Math.min(A,B),b=Math.max(A,B),g=small?2:3,R=small?16:22,box=`class="ly" style="top:${r0*H}px;height:${(r1-r0+1)*H}px"`;
+  const i0=mi(sol(clamp(R0+r0*7,LO,HI))),i1=mi(sol(clamp(R0+r1*7+6,LO,HI)));
+  // Số tháng in chìm đặt nghiêng để nét thẳng không trùng với một cột ngày
+  for(let i=i0;i<=i1;i++){
+   const x=first(i),y=first(i+1)-1,m=i%12+1,cx=gut+3.5*CW,cy=((rowOf(x)+rowOf(y)+1)/2-r0)*H,h=`class="m" style="--h:${HUE(m)}"`,ln=(id,p)=>`<linearGradient id="${id}${i}" x2="0" y2="1" ${h}><stop class="${p}0"/><stop offset="1" class="${p}1"/></linearGradient>`;
+   d+=ln('t','s');
+   back+=`<path d="${shape(x,y,r0,g,R)}" fill="url(#t${i})"/><g ${h}><text class="wm" x="${cx}" y="${cy}" transform="rotate(-10 ${cx} ${cy})" font-size="${Math.min(CW*4.2,H*3.9)}">${m}</text></g>`;
+   const p=Math.max(a,x),q=Math.min(b,y);
+   if(p<=q){d+=ln('p','q');on+=`<path d="${shape(p,q,r0,g,small?14:18)}" fill="url(#p${i})"/>`}
+  }
+  if(a!==b)for(const[n,z]of[[a,0],[b,1]]){const r=rowOf(n);if(r>=r0&&r<=r1)kn+=`<g class="m" style="--h:${HUE(sol(n).m)}"><circle class="kn" r="${small?4.5:6}" cx="${gut+(wd(n)+z)*CW+(z?-g-1:g+1)}" cy="${(r-r0+.5)*H}"/></g>`}
+  for(let r=r0;r<=r1;r++){rows+=`<div class="w" style="top:${r*H}px;height:${H}px">`;for(let j=0;j<7;j++)rows+=cell(R0+r*7+j);rows+='</div>'}
+  sp.innerHTML=`<svg ${box}><defs>${d}</defs>${back}${on}</svg>${rows}<svg ${box}>${kn}</svg>`;
+ }
+ if(!calm.matches){const x=Math.sin(top/H/7);$('l1').style.transform=`translateX(${x*8}px)`;$('l2').style.transform=`translateX(${x*20}px)`}
+ const i=mi(sol(clamp(R0+F(top/H+1.5)*7+3,LO,HI)));
+ if(i!==cur){
+  const y=F(i/12),m=i%12+1,a=lunar(first(i)),b=lunar(first(i+1)-1);
+  if(F(cur/12)!==y||!cur)$('rail').innerHTML=Array.from({length:12},(_,j)=>`<button class="m" data-i="${y*12+j}" style="--h:${HUE(j+1)}" aria-label="Tháng ${j+1} năm ${y}">${j+1}</button>`).join('');
+  cur=i;
+  for(const e of $('rail').children)e.setAttribute('aria-current',+e.dataset.i===i);
+  $('ttl').innerHTML=`Tháng ${m} <span>${y}</span>`;$('head').style.setProperty('--h',HUE(m));
+  $('sub').textContent=a.y===b.y?`Âm: tháng ${mName(a.m,a.leap)} – ${mName(b.m,b.leap)}, ${yearName(a.y)}`:`Âm: ${mName(a.m,a.leap)} ${yearName(a.y)} – ${mName(b.m,b.leap)} ${yearName(b.y)}`;
+ }
+};
+let goal=null,goalT=0; // hàng đang cuộn tới, để đổi cỡ ô giữa chừng không bị lạc
+const layout=()=>{
+ const w=sp.clientWidth,h0=H,row=goal??cal.scrollTop/H;
+ small=w<640;gut=small?5:14;CW=(w-2*gut)/7;
+ H=Math.round(dense?(small?46:44):small?60:clamp(w/10,82,98));
+ cal.classList.toggle('small',small);cal.classList.toggle('dense',dense);cal.classList.toggle('tight',!small&&CW<128);cal.style.setProperty('--gut',gut+'px');
+ sp.style.height=ROWS*H+'px';if(H!==h0)cal.scrollTop=row*H;key='';draw();
+};
+const scrollRow=(r,smooth=true)=>{goal=clamp(r,0,ROWS);clearTimeout(goalT);goalT=setTimeout(()=>goal=null,900);const t=clamp(r,0,ROWS)*H,far=Math.abs(t-cal.scrollTop)>cal.clientHeight*3;cal.scrollTo({top:t,behavior:smooth&&!far&&!calm.matches?'smooth':'instant'})};
+const reveal=n=>{const y=rowOf(n)*H,h=cal.clientHeight-HEAD;if(y<cal.scrollTop)cal.scrollTop=y;else if(y+H>cal.scrollTop+h)cal.scrollTop=y+H-h};
+
+/* ---------- Trăng trên đầu trang ---------- */
+let mp=null,mr=0;
+const setMoon=n=>{
+ const p=phase(n);let from=mp??p,d=p-from;if(d>.5)d-=1;if(d<-.5)d+=1;
+ const put=x=>{mp=((x%1)+1)%1;$('mp').setAttribute('d',lit(mp,46))},t0=performance.now();
+ cancelAnimationFrame(mr);
+ {const t=moonName(n);$('mcap').innerHTML=`<b>${fmtL(n)} âm</b>${t[0].toUpperCase()+t.slice(1)}`}
+ if(calm.matches||!d){put(p);return}
+ const step=t=>{const u=clamp((t-t0)/420,0,1),e=1-(1-u)**3;put(from+d*e);if(u<1)mr=requestAnimationFrame(step)};
+ put(from);mr=requestAnimationFrame(step);
+};
+
+/* ---------- Bảng thông tin ---------- */
+const fmt=n=>{const s=sol(n);return`${s.d}/${s.m}/${s.y}`},dm=n=>`${sol(n).d}/${sol(n).m}`;
+const fmtL=n=>{const l=lunar(n);return`${l.d}/${l.m}${l.leap?' nhuận':''}`};
+const info=()=>{
+ const a=Math.min(A,B),b=Math.max(A,B),len=b-a+1;
+ let we=0;const by=new Map,mk=[];
+ for(let n=a;n<=b;n++){
+  if(wd(n)>4)we++;
+  const i=mi(sol(n));by.set(i,(by.get(i)||0)+1);
+  if(len<=400){const l=lunar(n),t=[];if(l.d===1&&l.m!==1)t.push(`Mùng 1 tháng ${mName(l.m,l.leap)}`);if(l.d===15&&(l.leap||!LUNAR['15/'+l.m]))t.push(`Rằm tháng ${mName(l.m,l.leap)}`);const f=feast(n);if(f)t.push(f);if(t.length)mk.push([n,t.join(', '),icon(f)])}
+ }
+ return{a,b,len,we,by,mk};
+};
+const copied=v=>{$('ct').textContent=v?'Đã sao chép':'Sao chép';$('copy').setAttribute('aria-label',v?'Đã sao chép':'Sao chép');$('ci').setAttribute('d',v?'M5 12.5l4.5 4.5L19 7.5':'M9 9h11v11H9zM5 15H4V4h11v1')};
+const panel=()=>{
+ const{a,b,len,we,by,mk}=info(),w=F(len/7),r=len%7,one=len===1,arrow=' → ';
+ $('n').innerHTML=`${len}<small>ngày</small>`;
+ $('ends').innerHTML=one?`<b>${WD[wd(a)]}, ${dm(a)}</b><span>Âm ${fmtL(a)} ${yearName(lunar(a).y)}</span>`:`<b>${dm(a)}${arrow}${dm(b)}</b><span>Âm ${fmtL(a)}${arrow}${fmtL(b)}</span>`;
+ const long=n=>`${WD[wd(n)]} ${fmt(n)}, âm ${fmtL(n)} ${yearName(lunar(n).y)}`;
+ $('full').innerHTML=one?`${a===today?'Hôm nay':a>today?`Còn ${a-today} ngày nữa`:`${today-a} ngày trước`}, ngày ${dayName(a)}, ${moonName(a)}.`:`Từ ${long(a)}<br>đến ${long(b)}`;
+ $('fig').hidden=$('split').hidden=one;
+ $('fig').innerHTML=`<div><b>${len-1}</b>đêm${w?`<br>${w} tuần${r?` ${r} ngày`:''}`:''}</div><div><b>${len-we}</b>ngày<br>T2 đến T6</div><div><b>${we}</b>ngày<br>T7 và CN</div>`;
+ const ms=[...by];
+ $('split').innerHTML='<h2>Mỗi tháng chiếm</h2><div class="stk">'+ms.map(([i,v])=>`<div class="m" style="--h:${HUE(i%12+1)};flex:${v}">${v/len>.09?v:''}</div>`).join('')+'</div>'+(ms.length>14?'':`<div class="key">${ms.map(([i,v])=>`<span class="m" style="--h:${HUE(i%12+1)}">Tháng ${i%12+1}: ${v} ngày</span>`).join('')}</div>`);
+ $('marks').hidden=len<=400&&!mk.length;
+ $('marks').innerHTML='<h2>Ngày đáng chú ý</h2>'+(len>400?'<p class="hint">Khoảng này dài hơn 400 ngày nên không liệt kê.</p>':`<ul>${mk.map(([n,t,v])=>`<li><b>${dm(n)}</b><span>${v}${t}</span></li>`).join('')}</ul>`);
+ $('clear').hidden=one&&a===today;$('raw').hidden=true;copied(false);setMoon(B);
+};
+const save=()=>{try{localStorage.setItem('lich-lien-tuan',JSON.stringify({a:A,b:B,dense}))}catch{}};
+const pick=(a,b)=>{a=clamp(a,LO,HI);b=clamp(b,LO,HI);if(a===A&&b===B)return;A=a;B=b;draw();panel();save()};
+
+/* ---------- Kéo chọn ---------- */
+let drag=null,pend=null,tapped=null;
+const at=(x,y)=>{const q=sp.getBoundingClientRect(),c=clamp(F((x-q.left-gut)/((q.width-2*gut)/7)),0,6);return clamp(R0+clamp(F((y-q.top)/H),0,ROWS-1)*7+c,LO,HI)};
+const begin=(e,n)=>{
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+ const a=Math.min(A,B),b=Math.max(A,B);
+ if(e.shiftKey)pick(A,n);else if(a!==b&&n===a)pick(b,a);else if(a!==b&&n===b)pick(a,b);else pick(n,n);
+ tick=performance.now();requestAnimationFrame(edge);
+};
+let tick=0;
+const edge=now=>{
+ if(!drag)return;
+ const dt=Math.min(50,now-tick)/1000;tick=now;
+ const q=cal.getBoundingClientRect(),up=q.top+HEAD+36-drag.y,dn=drag.y-(q.bottom-36),v=up>0?-Math.min(up,60):dn>0?Math.min(dn,60):0;
+ if(v){cal.scrollTop+=Math.sign(v)*Math.max(1,Math.abs(v)*12*dt);pick(A,at(drag.x,clamp(drag.y,q.top+HEAD+1,q.bottom-2)))}
+ requestAnimationFrame(edge);
+};
+sp.addEventListener('pointerdown',e=>{
+ if(e.button||drag)return;
+ const n=at(e.clientX,e.clientY);
+ if(e.pointerType==='touch'){clearTimeout(pend?.t);pend={id:e.pointerId,n,x:e.clientX,y:e.clientY,t:setTimeout(()=>{pend=null;tapped=null;begin(e,n)},350)};return}
+ sp.setPointerCapture(e.pointerId);begin(e,n);
+});
+sp.addEventListener('pointermove',e=>{
+ if(pend?.id===e.pointerId&&Math.hypot(e.clientX-pend.x,e.clientY-pend.y)>9){clearTimeout(pend.t);pend=null}
+ if(drag?.id!==e.pointerId)return;
+ drag.x=e.clientX;drag.y=e.clientY;
+ const q=cal.getBoundingClientRect();pick(A,at(e.clientX,clamp(e.clientY,q.top+HEAD+1,q.bottom-2)));
+});
+sp.addEventListener('pointerup',e=>{
+ if(pend?.id===e.pointerId){
+  clearTimeout(pend.t);const n=pend.n;pend=null;
+  if(tapped!==null&&tapped===A&&A===B&&n!==A){pick(A,n);tapped=null}else{pick(n,n);tapped=n}
+ }
+ if(drag?.id===e.pointerId)drag=null;
+});
+for(const t of['pointercancel','lostpointercapture'])sp.addEventListener(t,e=>{if(pend?.id===e.pointerId){clearTimeout(pend.t);pend=null}if(drag?.id===e.pointerId)drag=null});
+sp.addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});
+sp.addEventListener('contextmenu',e=>{if(drag||pend||matchMedia('(hover:none)').matches)e.preventDefault()});
+cal.addEventListener('keydown',e=>{
+ const s={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];
+ if(s){e.preventDefault();const n=clamp(B+s,LO,HI);pick(e.shiftKey?A:n,n);reveal(n)}
+ else if(e.key==='Escape')pick(B,B);
+});
+
+/* ---------- Điều khiển ---------- */
+const goDay=n=>{pick(n,n);scrollRow(rowOf(n)-1)};
+$('prev').onclick=()=>{const i=cur-1;if(first(i)>=LO)scrollRow(segRow(i))};
+$('next').onclick=()=>{const i=cur+1;if(first(i)<=HI)scrollRow(segRow(i))};
+$('rail').onclick=e=>{const b=e.target.closest('button');if(b)scrollRow(segRow(+b.dataset.i))};
+$('today').onclick=()=>{today=nowDay();goDay(today);key='';draw();panel()};
+$('clear').onclick=()=>{today=nowDay();pick(today,today)};
+const setDense=v=>{dense=v;$('dense').setAttribute('aria-pressed',v);layout()};
+$('dense').onclick=()=>{setDense(!dense);save()};
+const setOpen=v=>{$('pan').classList.toggle('open',v);$('more').setAttribute('aria-expanded',v);$('more').setAttribute('aria-label',v?'Ẩn chi tiết':'Chi tiết');if(!v)$('pan').scrollTop=0};
+$('more').onclick=()=>{setFind(false);setOpen(!$('pan').classList.contains('open'))};
+const setMode=v=>{lunMode=v;$('sol').setAttribute('aria-pressed',!v);$('lun').setAttribute('aria-pressed',v);$('jlw').hidden=!v;$('err').textContent=''};
+$('sol').onclick=()=>setMode(false);$('lun').onclick=()=>setMode(true);
+const setFind=v=>{$('go').hidden=!v;$('find').setAttribute('aria-expanded',v);if(v){setOpen(false);if(!$('jd').value){const s=sol(B);$('jd').value=s.d;$('jm').value=s.m;$('jy').value=s.y}}};
+$('find').onclick=()=>{setFind($('go').hidden);if(!$('go').hidden)$('jd').select()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('go').hidden){setFind(false);$('find').focus()}});
+sp.addEventListener('pointerdown',()=>{if(!$('go').hidden)setFind(false);if(narrow.matches)setOpen(false)},true);
+$('go').onsubmit=e=>{
+ e.preventDefault();
+ const d=+$('jd').value,m=+$('jm').value,y=+$('jy').value,lp=$('jl').checked;let n=null,msg='';
+ if(!(d>=1&&m>=1&&m<=12&&Number.isInteger(d)&&Number.isInteger(m)&&Number.isInteger(y)))msg='Nhập đủ ngày, tháng (1 đến 12) và năm.';
+ else if(y<1976||y>2070)msg='Lịch này có từ năm 1976 đến 2070.';
+ else if(!lunMode){n=num(y,m,d);const s=sol(n);if(s.m!==m||s.d!==d){n=null;msg=`Tháng ${m}/${y} không có ngày ${d}.`}}
+ else{
+  let seen=0;
+  for(let i=num(y,1,15),z=i+420;i<z;i++){const l=lunar(i);if(l.y===y&&l.m===m&&l.leap===lp){seen=Math.max(seen,l.d);if(l.d===d){n=i;break}}}
+  if(n===null)msg=seen?`Tháng ${mName(m,lp)} âm năm ${yearName(y)} chỉ có ${seen} ngày.`:`Năm ${yearName(y)} không có tháng ${m} nhuận.`;
+  else if(n<LO||n>HI){n=null;msg='Lịch này có từ năm 1976 đến 2070.'}
+ }
+ $('err').textContent=msg;if(n!==null){if(narrow.matches)setFind(false);goDay(n)}
+};
+$('copy').onclick=async()=>{
+ const{a,b,len,we,mk}=info(),one=n=>`${W2[wd(n)]} ${fmt(n)} (âm ${fmtL(n)})`;
+ const t=(len===1?one(a):`${one(a)} đến ${one(b)}: ${len} ngày, ${len-1} đêm, ${len-we} ngày T2 đến T6`)+(mk.length&&mk.length<=12?`. ${mk.map(([n,x])=>`${dm(n)}: ${x}`).join('; ')}`:'');
+ try{await navigator.clipboard.writeText(t);copied(true)}
+ catch{const r=$('raw');r.hidden=false;r.value=t;r.focus();r.select()}
+};
+
+let raf=0;
+for(const t of['wheel','pointerdown','keydown'])cal.addEventListener(t,()=>goal=null,{passive:true});
+cal.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})},{passive:true});
+setInterval(()=>{const t=nowDay();if(t!==today){if(A===today&&B===today)A=B=t;today=t;draw();panel()}},60000);
+
+const F_IDS=['jd','jm','jy'];
+window.claude?.hot?.snapshot(()=>({a:A,b:B,dense,top:R0+Math.round(cal.scrollTop/H)*7,lun:lunMode,find:!$('go').hidden,lp:$('jl').checked,f:F_IDS.map(i=>$(i).value),open:$('pan').classList.contains('open')}));
+const start=d=>{
+ d=d&&typeof d==='object'?d:{};
+ let s={};try{s=JSON.parse(localStorage.getItem('lich-lien-tuan'))||{}}catch{}
+ const ok=x=>Number.isInteger(x)&&x>=LO&&x<=HI,hot=ok(d.a)&&ok(d.b);
+ if(hot){A=d.a;B=d.b}else if(ok(s.a)&&ok(s.b)&&Math.max(s.a,s.b)>=today){A=s.a;B=s.b}
+ if(d.f){F_IDS.forEach((i,j)=>$(i).value=d.f[j]??'');$('jl').checked=!!d.lp;setMode(!!d.lun);setFind(!!d.find)}
+ if(d.open)setOpen(true);
+ setDense(!!(hot?d.dense:s.dense));
+ scrollRow(ok(d.top)?rowOf(d.top):rowOf(today)-1,false);
+ draw();panel();
+ const ro=new ResizeObserver(()=>layout());ro.observe(cal);
+};
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
